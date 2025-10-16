@@ -1,0 +1,251 @@
+import { useState } from 'react';
+import { Shuffle } from 'lucide-react';
+
+export default function GenerationsQuiz() {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [score, setScore] = useState(0);
+  const [showResult, setShowResult] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [shuffledAnswers, setShuffledAnswers] = useState([]);
+
+  const questions = [
+    {
+      question: "A Baby Boomer colleague prefers you call them on the phone instead of texting. What's your best response?",
+      answers: [
+        { text: "Give them a call - different communication styles are valuable", correct: true },
+        { text: "Text them anyway - they need to adapt", correct: false },
+        { text: "Send a carrier pigeon with a handwritten note", correct: false, silly: true },
+        { text: "Ignore their preference completely", correct: false }
+      ]
+    },
+    {
+      question: "Your Gen Z coworker suggests using a new collaboration app. What do you do?",
+      answers: [
+        { text: "Try it out - they might know efficient tools", correct: true },
+        { text: "Dismiss it because you like the old way", correct: false },
+        { text: "Suggest communicating only through interpretive dance", correct: false, silly: true },
+        { text: "Tell them technology is overrated", correct: false }
+      ]
+    },
+    {
+      question: "A Millennial teammate wants to discuss work-life balance. How do you respond?",
+      answers: [
+        { text: "Have an open conversation about setting boundaries", correct: true },
+        { text: "Tell them to just work harder", correct: false },
+        { text: "Propose everyone gets nap pods and bring your pet llama to work", correct: false, silly: true },
+        { text: "Roll your eyes and walk away", correct: false }
+      ]
+    },
+    {
+      question: "Your Gen X manager is skeptical about your new idea. What's your approach?",
+      answers: [
+        { text: "Present data and be ready to prove its value", correct: true },
+        { text: "Get defensive and argue", correct: false },
+        { text: "Challenge them to a thumb wrestling competition to decide", correct: false, silly: true },
+        { text: "Give up immediately", correct: false }
+      ]
+    },
+    {
+      question: "A younger colleague doesn't understand a cultural reference you made. You should:",
+      answers: [
+        { text: "Explain it kindly - it's a chance to share knowledge", correct: true },
+        { text: "Make them feel bad for not knowing", correct: false },
+        { text: "Create a museum exhibit dedicated to your childhood TV shows", correct: false, silly: true },
+        { text: "Refuse to explain and call them uncultured", correct: false }
+      ]
+    },
+    {
+      question: "An older colleague asks for help with new software. What do you do?",
+      answers: [
+        { text: "Help patiently and offer to show them tips", correct: true },
+        { text: "Sigh loudly and do it for them without explaining", correct: false },
+        { text: "Suggest they learn to code in binary first", correct: false, silly: true },
+        { text: "Tell them to figure it out themselves", correct: false }
+      ]
+    },
+    {
+      question: "Your team has people from 4 different generations. How do you handle meetings?",
+      answers: [
+        { text: "Use multiple communication methods to reach everyone", correct: true },
+        { text: "Only cater to one generation's preferences", correct: false },
+        { text: "Hold meetings in a time machine so everyone feels at home", correct: false, silly: true },
+        { text: "Cancel all meetings forever", correct: false }
+      ]
+    },
+    {
+      question: "A Baby Boomer shares advice based on their 30 years of experience. You:",
+      answers: [
+        { text: "Listen respectfully - experience is valuable", correct: true },
+        { text: "Interrupt to say things have changed", correct: false },
+        { text: "Ask if they have stories from when dinosaurs roamed the office", correct: false, silly: true },
+        { text: "Tune them out completely", correct: false }
+      ]
+    },
+    {
+      question: "Your Gen Z colleague mentions needing mental health days. You should:",
+      answers: [
+        { text: "Support their wellbeing - mental health matters", correct: true },
+        { text: "Tell them to toughen up", correct: false },
+        { text: "Suggest they try meditation on a unicorn", correct: false, silly: true },
+        { text: "Gossip about them being weak", correct: false }
+      ]
+    },
+    {
+      question: "Different generations dress differently at your workplace. What's the best approach?",
+      answers: [
+        { text: "Respect individual style within professional norms", correct: true },
+        { text: "Judge people based on their clothing", correct: false },
+        { text: "Institute a company-wide toga policy", correct: false, silly: true },
+        { text: "Make fun of anyone who dresses differently than you", correct: false }
+      ]
+    },
+    {
+      question: "A Millennial suggests a new approach that challenges tradition. You:",
+      answers: [
+        { text: "Consider it with an open mind - innovation comes from fresh perspectives", correct: true },
+        { text: "Reject it immediately because it's different", correct: false },
+        { text: "Counter-propose doing everything backwards on Wednesdays", correct: false, silly: true },
+        { text: "Say 'we've always done it this way' and refuse to discuss", correct: false }
+      ]
+    },
+    {
+      question: "What's the secret to successful multigenerational teamwork?",
+      answers: [
+        { text: "Mutual respect, open communication, and learning from each other", correct: true },
+        { text: "Everyone should think exactly the same way", correct: false },
+        { text: "Team-building exercises involving extreme yodeling", correct: false, silly: true },
+        { text: "Avoiding anyone from a different generation", correct: false }
+      ]
+    }
+  ];
+
+  const shuffleArray = (array) => {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+    }
+    return newArray;
+  };
+
+  const startQuiz = () => {
+    setCurrentQuestion(0);
+    setScore(0);
+    setShowResult(false);
+    setSelectedAnswer(null);
+    loadQuestion(0);
+  };
+
+  const loadQuestion = (questionIndex) => {
+    const shuffled = shuffleArray(questions[questionIndex].answers);
+    setShuffledAnswers(shuffled);
+  };
+
+  useState(() => {
+    loadQuestion(0);
+  }, []);
+
+  const handleAnswerClick = (answer) => {
+    setSelectedAnswer(answer);
+    
+    if (answer.correct) {
+      setScore(score + 1);
+    }
+
+    setTimeout(() => {
+      const nextQuestion = currentQuestion + 1;
+      if (nextQuestion < questions.length) {
+        setCurrentQuestion(nextQuestion);
+        setSelectedAnswer(null);
+        loadQuestion(nextQuestion);
+      } else {
+        setShowResult(true);
+      }
+    }, 1000);
+  };
+
+  const getScoreMessage = () => {
+    const percentage = (score / questions.length) * 100;
+    if (percentage === 100) return "Perfect! You're a multigenerational workplace champion! 🌟";
+    if (percentage >= 80) return "Excellent! You really understand cross-generational collaboration! 👏";
+    if (percentage >= 60) return "Good job! You're on the right track to bridging generational gaps! 👍";
+    if (percentage >= 40) return "Not bad! There's room to grow in understanding different generations! 💡";
+    return "Keep learning! Every generation brings unique value to the workplace! 📚";
+  };
+
+  if (showResult) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-purple-100 to-blue-100 p-8 flex items-center justify-center">
+        <div className="bg-white rounded-lg shadow-xl p-8 max-w-2xl w-full">
+          <h2 className="text-3xl font-bold text-center mb-4 text-purple-600">Quiz Complete!</h2>
+          <div className="text-center mb-6">
+            <p className="text-6xl font-bold text-blue-600 mb-4">{score}/{questions.length}</p>
+            <p className="text-xl text-gray-700">{getScoreMessage()}</p>
+          </div>
+          <button
+            onClick={startQuiz}
+            className="w-full bg-gradient-to-r from-purple-500 to-blue-500 text-white py-3 px-6 rounded-lg font-semibold hover:from-purple-600 hover:to-blue-600 transition flex items-center justify-center gap-2"
+          >
+            <Shuffle size={20} />
+            Play Again (Questions Reshuffled!)
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-100 to-blue-100 p-8 flex items-center justify-center">
+      <div className="bg-white rounded-lg shadow-xl p-8 max-w-2xl w-full">
+        <div className="mb-6">
+          <div className="flex justify-between items-center mb-4">
+            <span className="text-sm font-semibold text-purple-600">
+              Question {currentQuestion + 1} of {questions.length}
+            </span>
+            <span className="text-sm font-semibold text-blue-600">Score: {score}</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div
+              className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+            ></div>
+          </div>
+        </div>
+
+        <h2 className="text-2xl font-bold mb-6 text-gray-800">
+          {questions[currentQuestion].question}
+        </h2>
+
+        <div className="space-y-3">
+          {shuffledAnswers.map((answer, index) => (
+            <button
+              key={index}
+              onClick={() => handleAnswerClick(answer)}
+              disabled={selectedAnswer !== null}
+              className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                selectedAnswer === null
+                  ? 'border-gray-300 hover:border-purple-400 hover:bg-purple-50'
+                  : selectedAnswer === answer
+                  ? answer.correct
+                    ? 'border-green-500 bg-green-50'
+                    : 'border-red-500 bg-red-50'
+                  : answer.correct
+                  ? 'border-green-500 bg-green-50'
+                  : 'border-gray-300 opacity-50'
+              }`}
+            >
+              <span className="font-semibold text-purple-600 mr-2">{index + 1}.</span>
+              <span className={answer.silly ? 'italic' : ''}>{answer.text}</span>
+              {selectedAnswer === answer && answer.correct && (
+                <span className="ml-2 text-green-600">✓ Correct!</span>
+              )}
+              {selectedAnswer === answer && !answer.correct && (
+                <span className="ml-2 text-red-600">✗</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
